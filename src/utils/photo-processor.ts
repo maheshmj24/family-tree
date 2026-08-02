@@ -4,7 +4,7 @@
  * Handles photo upload, validation, and optimization for avatars
  */
 
-import { savePhotoFile } from '../db/storage';
+import { getStorageProvider } from '../hooks/useStorage';
 
 // Photo processing configuration
 export const PHOTO_CONFIG = {
@@ -64,7 +64,7 @@ export class PhotoProcessor {
    */
   async processUploadedFile(
     file: File,
-    personId: string
+    personId: string,
   ): Promise<PhotoProcessingResult> {
     try {
       // Validate file first
@@ -80,8 +80,12 @@ export class PhotoProcessor {
       const processedBlob = await this.resizeAndOptimize(img);
 
       // Generate filename and save to photos directory
-      const filename = `${personId}.webp`;
-      const relativePath = await savePhotoFile(processedBlob, filename);
+      const version = Date.now().toString(36);
+      const filename = `${personId}-${version}.webp`;
+      const relativePath = await getStorageProvider().savePhoto(
+        filename,
+        processedBlob,
+      );
 
       const fileSizeKB = processedBlob.size / 1024;
 
@@ -127,7 +131,20 @@ export class PhotoProcessor {
     this.ctx.clearRect(0, 0, targetWidth, targetHeight);
     this.ctx.drawImage(img, offsetX, offsetY, scaledWidth, scaledHeight);
 
-    // Convert to optimized blob
+    const qualityLevels = [0.85, 0.75, 0.65, 0.55, 0.45, 0.35];
+    const maxBytes = PHOTO_CONFIG.maxFileSizeKB * 1024;
+
+    for (const quality of qualityLevels) {
+      const blob = await this.canvasToBlob(quality);
+      if (blob.size <= maxBytes) {
+        return blob;
+      }
+    }
+
+    throw new Error(`Processed photo exceeds ${PHOTO_CONFIG.maxFileSizeKB}KB.`);
+  }
+
+  private canvasToBlob(quality: number): Promise<Blob> {
     return new Promise((resolve, reject) => {
       this.canvas.toBlob(
         (blob) => {
@@ -138,7 +155,7 @@ export class PhotoProcessor {
           }
         },
         PHOTO_CONFIG.preferredFormat,
-        PHOTO_CONFIG.webpQuality
+        quality,
       );
     });
   }

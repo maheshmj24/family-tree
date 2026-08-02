@@ -12,6 +12,7 @@
     width: 100%;
     height: 100%;
     display: block;
+    touch-action: none;
 }
 
 .svg:active {
@@ -85,4 +86,51 @@
     font-size: 14px;
     color: #333;
     max-width: 300px;
+}
+
+@media (max-width: 47.99em) {
+    .networkToolbar {
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding: 6px 8px 0 !important;
+    }
+
+    .networkToolbar>div:first-child {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .networkToolbar>div:first-child p {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .networkActions {
+        flex-wrap: nowrap;
+        gap: 4px;
+    }
+
+    .networkFooter {
+        padding: 4px 8px 6px !important;
+    }
+
+    .networkInstructions {
+        display: none;
+    }
+
+    .networkLegend {
+        width: 100%;
+        flex-wrap: nowrap;
+        gap: 12px;
+        overflow-x: auto;
+    }
+
+    .networkLegend>div {
+        flex-wrap: nowrap;
+    }
+
+    .graphContainer {
+        border-radius: 4px;
+    }
 }

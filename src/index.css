@@ -10,6 +10,10 @@ body,
     height: 100%;
 }
 
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     background: var(--bg);
@@ -37,7 +41,17 @@ body {
 .app-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
+    height: 100%;
+    padding-inline: 16px;
+}
+
+.app-brand-nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-width: 0;
 }
 
 .app-title {
@@ -67,4 +81,103 @@ body {
 .form-actions {
     display: flex;
     justify-content: flex-end;
+}
+
+.app-shell {
+    height: 100dvh;
+}
+
+.app-main {
+    height: 100dvh;
+    overflow: hidden;
+    padding: 68px 8px 8px;
+}
+
+.app-content-height,
+.app-tab-content {
+    height: calc(100dvh - 76px);
+}
+
+.app-tab-content {
+    overflow: hidden;
+}
+
+.app-tab-content--column {
+    display: flex;
+    flex-direction: column;
+}
+
+.app-tabs [role="tablist"] {
+    flex-wrap: nowrap;
+}
+
+.tree-empty-title {
+    font-size: var(--mantine-font-size-xl);
+}
+
+.tree-empty-copy {
+    font-size: var(--mantine-font-size-lg);
+}
+
+@media (max-width: 47.99em) {
+    .app-header {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 44px 52px;
+        gap: 0 8px;
+        padding-inline: 8px;
+    }
+
+    .app-brand-nav {
+        display: contents;
+    }
+
+    .app-title {
+        grid-column: 1;
+        grid-row: 1;
+        font-size: 1.1rem;
+    }
+
+    .app-search {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .app-tabs {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        width: 100%;
+    }
+
+    .app-tabs [role="tablist"] {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .app-tabs [role="tab"] {
+        justify-content: center;
+        min-width: 0;
+        padding-inline: 6px;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .app-main {
+        padding: 108px 4px 4px;
+    }
+
+    .app-content-height,
+    .app-tab-content {
+        height: calc(100dvh - 112px);
+    }
+
+    .tree-empty-title {
+        font-size: var(--mantine-font-size-lg);
+    }
+
+    .tree-empty-copy {
+        font-size: var(--mantine-font-size-sm);
+        line-height: 1.45;
+    }
 }

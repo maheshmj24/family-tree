@@ -1,0 +1,21 @@
+{
+    "name": "family-tree-api",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/functions/*.js",
+    "engines": {
+        "node": ">=20 <23"
+    },
+    "scripts": {
+        "build": "tsc",
+        "start": "func start",
+        "test": "tsc -p tsconfig.test.json && node --test test-dist/tests/*.test.js"
+    },
+    "dependencies": {
+        "@azure/functions": "^4.0.0"
+    },
+    "devDependencies": {
+        "@types/node": "^20.0.0",
+        "typescript": "^5.0.0"
+    }
+}

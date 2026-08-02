@@ -31,6 +31,33 @@ type Props = {
   open?: boolean;
 };
 
+type ProcessedPhoto = {
+  avatarPath?: string;
+  uploadedAvatarPath?: string;
+};
+
+function validateRequiredFields(fullName: string, gender: string): boolean {
+  if (!fullName.trim()) {
+    alert('Please enter a full name');
+    return false;
+  }
+
+  if (!gender) {
+    alert('Please select a gender');
+    return false;
+  }
+
+  return true;
+}
+
+async function deletePhotoWithWarning(path: string, warning: string) {
+  try {
+    await deletePhoto(path);
+  } catch (error) {
+    console.warn(warning, error);
+  }
+}
+
 export default function PersonForm({
   onSubmit,
   initial,
@@ -45,7 +72,7 @@ export default function PersonForm({
   const [alive, setAlive] = useState<boolean>(true);
   const [notes, setNotes] = useState('');
   const [imageDataUrl, setImageDataUrl] = useState<string | undefined>(
-    undefined
+    undefined,
   );
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -142,92 +169,91 @@ export default function PersonForm({
   const deleteExistingPhoto = async () => {
     if (!initial?.avatar) return;
 
-    try {
-      await deletePhoto(initial.avatar);
-      setImageDataUrl(undefined);
-    } catch (error) {
-      console.error('Failed to delete photo:', error);
-      alert('Failed to delete photo. Please try again.');
+    setImageDataUrl(undefined);
+    setSelectedFile(null);
+  };
+
+  const processSelectedPhoto = async (id: string): Promise<ProcessedPhoto> => {
+    if (!selectedFile) {
+      return {
+        avatarPath: imageDataUrl ? initial?.avatar : undefined,
+      };
     }
+
+    const processor = new PhotoProcessor();
+    const result = await processor.processUploadedFile(selectedFile, id);
+    if (!result.success || !result.avatarPath) {
+      console.error('Photo processing failed:', result.error);
+      alert(`Photo processing failed: ${result.error}`);
+      return { avatarPath: initial?.avatar };
+    }
+
+    if (initial?.avatar && initial.avatar !== result.avatarPath) {
+      forceReloadPhoto(initial.avatar);
+      invalidatePhoto(initial.avatar);
+    }
+
+    forceReloadPhoto(result.avatarPath);
+    invalidatePhoto(result.avatarPath);
+    return {
+      avatarPath: result.avatarPath,
+      uploadedAvatarPath: result.avatarPath,
+    };
+  };
+
+  const createPerson = (id: string, avatarPath?: string): Person => {
+    const now = new Date().toISOString();
+    return {
+      id,
+      displayName: fullName || nickname || 'Unnamed',
+      fullName: fullName || undefined,
+      nickname: nickname || undefined,
+      gender: gender as 'male' | 'female' | 'other',
+      birthDate: birthDate || undefined,
+      deathDate: alive ? undefined : deathDate || undefined,
+      alive,
+      notes: notes || undefined,
+      avatar: avatarPath,
+      createdAt: initial?.createdAt || now,
+      updatedAt: now,
+    };
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    let uploadedAvatarPath: string | undefined;
 
     try {
-      // Validate required fields
-      if (!fullName.trim()) {
-        alert('Please enter a full name');
+      if (!validateRequiredFields(fullName, gender)) {
         return;
       }
 
-      if (!gender) {
-        alert('Please select a gender');
-        return;
+      const id = initial?.id || window.crypto.randomUUID();
+      const processedPhoto = await processSelectedPhoto(id);
+      uploadedAvatarPath = processedPhoto.uploadedAvatarPath;
+      await onSubmit(createPerson(id, processedPhoto.avatarPath));
+      uploadedAvatarPath = undefined;
+
+      if (initial?.avatar && initial.avatar !== processedPhoto.avatarPath) {
+        await deletePhotoWithWarning(
+          initial.avatar,
+          'Failed to clean up the previous photo:',
+        );
       }
-
-      // Use existing ID if editing, otherwise generate new one
-      const id =
-        initial?.id ||
-        (window.crypto && (window.crypto as any).randomUUID
-          ? (window.crypto as any).randomUUID()
-          : Date.now().toString(36) + Math.random().toString(36).slice(2));
-
-      const now = new Date().toISOString();
-
-      let avatarPath = initial?.avatar; // Keep existing avatar if no new file
-
-      // Process new photo if one was selected
-      if (selectedFile) {
-        const processor = new PhotoProcessor();
-        const result = await processor.processUploadedFile(selectedFile, id);
-
-        if (result.success && result.avatarPath) {
-          // If updating an existing person's photo, clear the old photo from cache
-          if (initial?.avatar && initial.avatar !== result.avatarPath) {
-            forceReloadPhoto(initial.avatar);
-            invalidatePhoto(initial.avatar);
-          }
-          avatarPath = result.avatarPath;
-
-          // Force reload the new photo path to ensure fresh cache
-          if (avatarPath) {
-            forceReloadPhoto(avatarPath);
-            invalidatePhoto(avatarPath);
-          }
-        } else {
-          // Show error but don't prevent form submission
-          console.error('Photo processing failed:', result.error);
-          alert(`Photo processing failed: ${result.error}`);
-        }
-      } else if (!imageDataUrl && initial?.avatar) {
-        // Photo was cleared/deleted from form, remove from person record
-        avatarPath = undefined;
-      }
-
-      const person: Person = {
-        id,
-        displayName: fullName || nickname || 'Unnamed',
-        fullName: fullName || undefined,
-        nickname: nickname || undefined,
-        gender: gender as 'male' | 'female' | 'other',
-        birthDate: birthDate || undefined,
-        deathDate: alive ? undefined : deathDate || undefined,
-        alive: alive,
-        notes: notes || undefined,
-        avatar: avatarPath,
-        createdAt: initial?.createdAt || now,
-        updatedAt: now,
-      };
-
-      await onSubmit(person);
     } catch (error) {
+      if (uploadedAvatarPath) {
+        await deletePhotoWithWarning(
+          uploadedAvatarPath,
+          'Failed to clean up an uncommitted photo:',
+        );
+      }
+
       console.error('Form submission failed:', error);
       alert(
         `Form submission failed: ${
           error instanceof Error ? error.message : 'Unknown error'
-        }`
+        }`,
       );
     } finally {
       setIsSubmitting(false);
