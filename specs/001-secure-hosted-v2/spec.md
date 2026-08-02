@@ -20,33 +20,33 @@ photos in a separate private GitHub repository.
 
 The release includes:
 
-* Local and hosted builds selected at build time
-* Owner-only authorization at the Static Web Apps and Function layers
-* GitHub-backed tree and photo persistence through `StorageProvider`
-* Save ordering and photo rollback that prevent UI and storage divergence
-* Conditional GitHub reads using real HTTP ETags
-* Responsive People, Network, and Tree views for phone and desktop use
-* Automated tests, deployment workflow, and first-deployment documentation
+- Local and hosted builds selected at build time
+- Owner-only authorization at the Static Web Apps and Function layers
+- GitHub-backed tree and photo persistence through `StorageProvider`
+- Save ordering and photo rollback that prevent UI and storage divergence
+- Conditional GitHub reads using real HTTP ETags
+- Responsive People, Network, and Tree views for phone and desktop use
+- Automated tests, deployment workflow, and first-deployment documentation
 
 ## Goals
 
-* Permit the owner to access and edit the tree from a phone or desktop browser
-* Prevent every other anonymous or authenticated identity from reading tree data
-* Keep the GitHub personal access token and family data out of browser code and
+- Permit the owner to access and edit the tree from a phone or desktop browser
+- Prevent every other anonymous or authenticated identity from reading tree data
+- Keep the GitHub personal access token and family data out of browser code and
   the application source repository
-* Retain the existing local filesystem workflow without an Azure dependency
-* Keep single-owner hosting within the Azure Static Web Apps and GitHub free tiers
-* Preserve data portability through the existing `family-tree.json` and `photos/`
+- Retain the existing local filesystem workflow without an Azure dependency
+- Keep single-owner hosting within the Azure Static Web Apps and GitHub free tiers
+- Preserve data portability through the existing `family-tree.json` and `photos/`
   layout
 
 ## Non-goals
 
-* Multi-user viewer or editor roles
-* Public or link-based sharing
-* Conflict-free collaborative editing
-* Offline editing in hosted mode
-* A custom OAuth implementation
-* A paid database or object-storage dependency
+- Multi-user viewer or editor roles
+- Public or link-based sharing
+- Conflict-free collaborative editing
+- Offline editing in hosted mode
+- A custom OAuth implementation
+- A paid database or object-storage dependency
 
 ## Operating Modes
 
@@ -73,14 +73,14 @@ Authorization uses defense in depth.
 
 `staticwebapp.config.json` applies these rules:
 
-* `/.auth/login/github`, `/.auth/logout`, and `/.auth/me` permit anonymous and
+- `/.auth/login/github`, `/.auth/logout`, and `/.auth/me` permit anonymous and
   authenticated callers so sign-in and sign-out can function
-* `/assets/*` permits anonymous and authenticated callers so the protected SPA can
+- `/assets/*` permits anonymous and authenticated callers so the protected SPA can
   load its bundles after routing
-* `/api/*` requires the custom `owner` role
-* `/*` requires the custom `owner` role
-* Unauthorized navigation redirects to GitHub sign-in
-* SPA fallback excludes API and authentication endpoints
+- `/api/*` requires the custom `owner` role
+- `/*` requires the custom `owner` role
+- Unauthorized navigation redirects to GitHub sign-in
+- SPA fallback excludes API and authentication endpoints
 
 The owner role is assigned through a Static Web Apps invitation. Authentication
 alone never grants application access.
@@ -90,11 +90,11 @@ alone never grants application access.
 Every tree and photo Function calls `authorizeOwner` before parsing or accessing
 family data. The helper requires all of the following:
 
-* `OWNER_USER_ID` is configured; otherwise access fails closed with HTTP 503
-* The `x-ms-client-principal` header is present and valid
-* `identityProvider` equals `OWNER_IDENTITY_PROVIDER` (default `github`)
-* `userId` equals `OWNER_USER_ID`
-* `userRoles` contains both `authenticated` and `owner`
+- `OWNER_USER_ID` is configured; otherwise access fails closed with HTTP 503
+- The `x-ms-client-principal` header is present and valid
+- `identityProvider` equals `OWNER_IDENTITY_PROVIDER` (default `github`)
+- `userId` equals `OWNER_USER_ID`
+- `userRoles` contains both `authenticated` and `owner`
 
 A missing principal returns HTTP 401. A different authenticated identity or a
 principal without the owner role returns HTTP 403.
@@ -115,14 +115,14 @@ IDs, invitation links, deployment tokens, or GitHub personal access tokens.
 
 Hosted Functions read these Azure application settings:
 
-| Setting | Purpose |
-| ------- | ------- |
-| `GITHUB_PAT` | Private repository Contents token |
-| `GITHUB_REPO_OWNER` | Data repository owner |
-| `GITHUB_REPO_NAME` | Data repository name |
-| `GITHUB_REPO_BRANCH` | Data branch, default `main` |
-| `OWNER_USER_ID` | Opaque Static Web Apps ID for the sole owner |
-| `OWNER_IDENTITY_PROVIDER` | Expected provider, default `github` |
+| Setting                   | Purpose                                      |
+| ------------------------- | -------------------------------------------- |
+| `GITHUB_PAT`              | Private repository Contents token            |
+| `GITHUB_REPO_OWNER`       | Data repository owner                        |
+| `GITHUB_REPO_NAME`        | Data repository name                         |
+| `GITHUB_REPO_BRANCH`      | Data branch, default `main`                  |
+| `OWNER_USER_ID`           | Opaque Static Web Apps ID for the sole owner |
+| `OWNER_IDENTITY_PROVIDER` | Expected provider, default `github`          |
 
 Only variables prefixed with `VITE_` enter browser bundles. No secret may use that
 prefix. Local secrets belong in ignored `api/local.settings.json`.
@@ -139,10 +139,10 @@ photos/
 Components depend on the `StorageProvider` contract rather than a concrete
 backend. `useStorage` selects the provider from the build mode.
 
-* `LocalStorageProvider` delegates to the existing filesystem implementation
-* `GitHubStorageProvider` calls `/api/tree` and `/api/photos/{filename}`
-* Functions call the GitHub Contents API with the server-side fine-grained PAT
-* The tree schema and photo paths remain compatible across modes
+- `LocalStorageProvider` delegates to the existing filesystem implementation
+- `GitHubStorageProvider` calls `/api/tree` and `/api/photos/{filename}`
+- Functions call the GitHub Contents API with the server-side fine-grained PAT
+- The tree schema and photo paths remain compatible across modes
 
 ## Data Consistency
 
@@ -167,12 +167,12 @@ single-owner last-write-wins model.
 
 ## Photo Requirements
 
-* Route filenames match `[a-z0-9-]+.webp`
-* Upload content type is `image/webp`
-* Uploaded photos do not exceed 50 KiB
-* Browser processing crops and optimizes photos before upload
-* Photo responses use `Cache-Control: private, no-cache`
-* Browser object URLs and photo caches are invalidated when photos change
+- Route filenames match `[a-z0-9-]+.webp`
+- Upload content type is `image/webp`
+- Uploaded photos do not exceed 50 KiB
+- Browser processing crops and optimizes photos before upload
+- Photo responses use `Cache-Control: private, no-cache`
+- Browser object URLs and photo caches are invalidated when photos change
 
 ## Caching
 
@@ -206,29 +206,29 @@ and 502 as applicable.
 
 The hosted and local interfaces share the same responsive layout.
 
-* At phone widths, the header uses two rows with equal-width navigation tabs
-* The People toolbar stacks, actions remain touch-sized, and the table retains
+- At phone widths, the header uses two rows with equal-width navigation tabs
+- The People toolbar stacks, actions remain touch-sized, and the table retains
   checkbox, name, and actions while hiding secondary columns
-* People and relationship panels stack vertically on narrow screens
-* Network controls stay on one row, summary text truncates, instructions hide,
+- People and relationship panels stack vertically on narrow screens
+- Network controls stay on one row, summary text truncates, instructions hide,
   and the legend scrolls horizontally
-* Tree cards retain readable fixed sizes and the tree can scroll horizontally
-* Main content uses dynamic viewport height and must not introduce body-level
+- Tree cards retain readable fixed sizes and the tree can scroll horizontally
+- Main content uses dynamic viewport height and must not introduce body-level
   horizontal overflow
-* Desktop retains the complete table and side-by-side management layout
+- Desktop retains the complete table and side-by-side management layout
 
 Validation targets are 390 by 844 pixels for phone behavior and 1440 by 900 pixels
 for desktop behavior.
 
 ## Reliability and Error Handling
 
-* Hosted startup shows an explicit loading state
-* Load failures show a retry action and do not silently expose stale data as saved
-* API failures produce user-visible messages from structured errors
-* A top-level React error boundary prevents an uncaught render failure from
+- Hosted startup shows an explicit loading state
+- Load failures show a retry action and do not silently expose stale data as saved
+- API failures produce user-visible messages from structured errors
+- A top-level React error boundary prevents an uncaught render failure from
   producing an unexplained blank page
-* Missing authorization configuration fails closed
-* Photo cleanup failures are logged without rolling back an already persisted tree
+- Missing authorization configuration fails closed
+- Photo cleanup failures are logged without rolling back an already persisted tree
   mutation
 
 ## Deployment
@@ -244,23 +244,23 @@ owner invitation, settings, verification, rotation, and recovery procedure is in
 
 ## Functional Requirements
 
-* FR-001: Both local and hosted builds must remain supported.
-* FR-002: Hosted SPA and API routes must require the custom owner role.
-* FR-003: Every Function must independently authorize the configured owner.
-* FR-004: Authorization must fail closed when owner configuration is absent.
-* FR-005: GitHub OAuth must be managed by Static Web Apps.
-* FR-006: PATs and family data must remain server-side and outside source control.
-* FR-007: Tree and photo persistence must use `StorageProvider`.
-* FR-008: Hosted data must remain in a separate private GitHub repository.
-* FR-009: Tree state must update only after persistence succeeds.
-* FR-010: Photo replacement must clean up uncommitted uploads after failed saves.
-* FR-011: GitHub reads must use HTTP ETags when available.
-* FR-012: Binary caching must be bounded and mutation-aware.
-* FR-013: Photo uploads must enforce filename, type, and size constraints.
-* FR-014: Phone layouts must avoid body overflow and preserve core actions.
-* FR-015: The desktop management layout and complete table must remain available.
-* FR-016: Production deployment must test owner authorization before publishing.
-* FR-017: Public documentation must not contain secrets or real family records.
+- FR-001: Both local and hosted builds must remain supported.
+- FR-002: Hosted SPA and API routes must require the custom owner role.
+- FR-003: Every Function must independently authorize the configured owner.
+- FR-004: Authorization must fail closed when owner configuration is absent.
+- FR-005: GitHub OAuth must be managed by Static Web Apps.
+- FR-006: PATs and family data must remain server-side and outside source control.
+- FR-007: Tree and photo persistence must use `StorageProvider`.
+- FR-008: Hosted data must remain in a separate private GitHub repository.
+- FR-009: Tree state must update only after persistence succeeds.
+- FR-010: Photo replacement must clean up uncommitted uploads after failed saves.
+- FR-011: GitHub reads must use HTTP ETags when available.
+- FR-012: Binary caching must be bounded and mutation-aware.
+- FR-013: Photo uploads must enforce filename, type, and size constraints.
+- FR-014: Phone layouts must avoid body overflow and preserve core actions.
+- FR-015: The desktop management layout and complete table must remain available.
+- FR-016: Production deployment must test owner authorization before publishing.
+- FR-017: Public documentation must not contain secrets or real family records.
 
 ## Acceptance Criteria
 
@@ -281,10 +281,10 @@ owner invitation, settings, verification, rotation, and recovery procedure is in
 
 As of 2026-08-02:
 
-* Local and hosted production builds pass
-* API compilation passes
-* Five owner-authorization tests pass
-* Workspace diagnostics and local Sonar findings are clear
-* Production route, authentication metadata, JavaScript, CSS, and API boundary
+- Local and hosted production builds pass
+- API compilation passes
+- Five owner-authorization tests pass
+- Workspace diagnostics and local Sonar findings are clear
+- Production route, authentication metadata, JavaScript, CSS, and API boundary
   checks pass
-* Phone and desktop responsive checks pass
+- Phone and desktop responsive checks pass

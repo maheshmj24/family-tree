@@ -18,11 +18,11 @@ and `owner` roles.
 
 Authorization failures use the common error shape:
 
-| Status | Error | Condition |
-| ------ | ----- | --------- |
-| 401 | `unauthorized` | Client principal is missing or invalid |
-| 403 | `forbidden` | Principal is not the configured owner |
-| 503 | `authorization_not_configured` | `OWNER_USER_ID` is absent |
+| Status | Error                          | Condition                              |
+| ------ | ------------------------------ | -------------------------------------- |
+| 401    | `unauthorized`                 | Client principal is missing or invalid |
+| 403    | `forbidden`                    | Principal is not the configured owner  |
+| 503    | `authorization_not_configured` | `OWNER_USER_ID` is absent              |
 
 ---
 

@@ -31,18 +31,18 @@ locally.
 
 Hosted mode requires two repositories:
 
-* This application repository, which may be public
-* A separate private data repository containing `family-tree.json` and `photos/`
+- This application repository, which may be public
+- A separate private data repository containing `family-tree.json` and `photos/`
 
 Configure these values only as Azure Static Web Apps application settings or in
 ignored `api/local.settings.json`:
 
-* `GITHUB_PAT`
-* `GITHUB_REPO_OWNER`
-* `GITHUB_REPO_NAME`
-* `GITHUB_REPO_BRANCH`
-* `OWNER_USER_ID`
-* `OWNER_IDENTITY_PROVIDER`
+- `GITHUB_PAT`
+- `GITHUB_REPO_OWNER`
+- `GITHUB_REPO_NAME`
+- `GITHUB_REPO_BRANCH`
+- `OWNER_USER_ID`
+- `OWNER_IDENTITY_PROVIDER`
 
 Never place a token, owner user ID, invitation link, or real family record in this
 repository or in a `VITE_` environment variable.
@@ -65,12 +65,12 @@ procedure. It covers:
 
 After deployment, confirm all of these outcomes:
 
-* Anonymous `/` and `/api/tree` requests redirect to GitHub sign-in
-* `/.auth/me` remains available for authentication bootstrap
-* An authenticated account without the owner role cannot open the application
-* A principal with a different user ID receives HTTP 403 from every Function
-* The configured owner can create, edit, and delete tree data and photos
-* Static JavaScript and CSS assets load successfully after authorization
+- Anonymous `/` and `/api/tree` requests redirect to GitHub sign-in
+- `/.auth/me` remains available for authentication bootstrap
+- An authenticated account without the owner role cannot open the application
+- A principal with a different user ID receives HTTP 403 from every Function
+- The configured owner can create, edit, and delete tree data and photos
+- Static JavaScript and CSS assets load successfully after authorization
 
 The authoritative behavior and acceptance criteria are in
 [Secure Hosted Family Tree V2 Specification](spec.md).
