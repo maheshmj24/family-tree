@@ -1,4 +1,15 @@
-# Quickstart: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Quickstart
+description: Historical May 2026 deployment draft superseded by the current secure hosted quickstart and deployment guide
+ms.date: 2026-05-27
+ms.topic: reference
+---
+
+## Historical Status
+
+This draft is retained for traceability and must not be used for production
+deployment. Use [Secure Hosted V2 Quickstart](quickstart.md) and
+[First-Time Deployment](../../docs/FIRST_DEPLOYMENT.md) instead.
 
 **Feature**: 001-add-auth
 **Date**: 2026-05-27

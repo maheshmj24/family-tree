@@ -1,8 +1,14 @@
-# Data Model: Feature-Flagged Authentication & Hosted Access
+---
+title: Secure Hosted V2 Data Model
+description: As-built domain, authorization, storage-provider, cache, and API error types
+ms.date: 2026-08-02
+ms.topic: reference
+---
 
-**Feature**: 001-add-auth
-**Date**: 2026-05-27
-**Source**: spec.md Key Entities + research.md findings
+## Scope
+
+This model reflects the implemented secure hosted V2 behavior. The original
+design model remains visible in Git history and the `original-` planning records.
 
 ## Existing Entities (Unchanged)
 
@@ -48,7 +54,7 @@ type ProjectData = {
 };
 ```
 
-## New Entities
+## Hosted Entities
 
 ### AuthUser
 
@@ -59,13 +65,15 @@ type AuthUser = {
   identityProvider: 'github';
   userId: string; // Azure SWA user ID (opaque)
   userDetails: string; // GitHub username
-  userRoles: string[]; // ['authenticated', 'anonymous']
+  userRoles: string[]; // Includes 'authenticated' and, for the owner, 'owner'
 };
 ```
 
 **Source**: Azure SWA `clientPrincipal` object
 **Lifecycle**: Created on login, cleared on logout
-**Validation**: `identityProvider` must be `'github'`; `userRoles` must include `'authenticated'`
+**Browser validation**: A non-null principal indicates a signed-in session.
+**Function authorization**: Provider and user ID must match owner settings, and
+roles must include both `authenticated` and `owner`.
 
 ### AppMode
 
@@ -99,21 +107,28 @@ interface StorageProvider {
 - `LocalStorageProvider`: Wraps existing `storage.ts` File System Access API calls
 - `GitHubStorageProvider`: Calls Azure Functions API routes (`/api/tree`, `/api/photos/:name`)
 
-### GitHubFileMetadata
+### Function Cache Entries
 
-Internal type used by the Azure Function to track GitHub file state for caching and last-write-wins.
+Internal types used by managed Functions for conditional GitHub reads.
 
 ```typescript
-type GitHubFileMetadata = {
-  sha: string; // Git blob SHA (used for ETag caching and update operations)
-  path: string; // File path in repo (e.g., "family-tree.json" or "photos/abc.webp")
-  lastFetched: number; // Timestamp of last fetch (for cache TTL)
+type CacheEntry = {
+  sha: string;
+  content: string;
+  etag?: string; // Real HTTP ETag returned by GitHub
+};
+
+type BinaryCacheEntry = {
+  sha: string;
+  content: Buffer;
+  etag?: string;
 };
 ```
 
 **Source**: GitHub Contents API response
 **Lifecycle**: Updated on every read/write operation
 **Storage**: In-memory within Azure Function instance
+**Bound**: Binary cache retains at most 100 entries
 
 ### ApiError
 
@@ -129,7 +144,12 @@ type ApiError = {
 
 **Error codes**:
 
-- `'not_authenticated'` (401)
+- `'unauthorized'` (401)
+- `'forbidden'` (403)
+- `'authorization_not_configured'` (503)
+- `'invalid_request'` (400)
+- `'invalid_filename'` (400)
+- `'invalid_content_type'` (400)
 - `'github_api_error'` (502)
 - `'rate_limited'` (429)
 - `'file_too_large'` (413)
@@ -196,7 +216,7 @@ type ApiError = {
                      API error              save triggered
                           │                      │
                           ▼                      ▼
-                   [Error/Cached]           [Saving] ──success──▶ [Ready]
+          [Error]               [Saving] ──success──▶ [Ready]
                           │                      │
                     retry/refresh            API error
                           │                      │

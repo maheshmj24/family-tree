@@ -14,16 +14,18 @@ project moved to HVE Core.
 
 ## Current Specification
 
-`001-add-auth/` records the hosted-mode requirements, research, data model, API
-contract, quickstart, and original implementation task list. Treat the
-requirements, research, model, and API contract as project documentation. Treat
-task checkboxes as
-a historical planning snapshot rather than the current source of completion
-status.
+`001-secure-hosted-v2/` contains the authoritative as-built requirements, data
+model, API contract, and quickstart for owner-only Azure hosting, GitHub-backed
+storage, dual local/hosted operation, and responsive access.
 
-The current deployment procedure is
-[First-Time Deployment](../docs/FIRST_DEPLOYMENT.md). Security and operational
-guidance there supersedes older quickstart text when they differ.
+Files prefixed with `original-` preserve the May 2026 Spec Kit draft, research,
+plan, quickstart, and task list. They provide decision history only. Their paths,
+assumptions, contracts, and completion checkboxes do not override `spec.md`, the
+current API contract, repository tests, or deployment documentation.
+
+The current deployment procedure is [First-Time
+Deployment](../docs/FIRST_DEPLOYMENT.md). Security and operational guidance there
+supersedes every historical deployment example.
 
 ## Publication Policy
 

@@ -1,4 +1,16 @@
-# Specification Quality Checklist: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Specification Checklist
+description: Historical quality checklist for the superseded May 2026 feature draft
+ms.date: 2026-05-27
+ms.topic: reference
+---
+
+<!-- markdownlint-disable-file MD013 -->
+
+## Historical Status
+
+This checklist applies only to [the original feature draft](../original-spec.md).
+The current contract is [Secure Hosted Family Tree V2](../spec.md).
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-05-27

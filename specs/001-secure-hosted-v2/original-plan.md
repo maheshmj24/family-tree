@@ -1,7 +1,20 @@
-# Implementation Plan: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Implementation Plan
+description: Historical May 2026 implementation plan retained for traceability
+ms.date: 2026-05-27
+ms.topic: reference
+---
 
-**Branch**: `001-add-auth` | **Date**: 2026-05-27 | **Spec**: [spec.md](spec.md)
-**Input**: Feature specification from `/specs/001-add-auth/spec.md`
+<!-- markdownlint-disable-file MD013 -->
+
+## Historical Status
+
+This plan predates the final owner authorization, caching, deployment, and
+responsive implementation. See [Secure Hosted Family Tree V2](spec.md) for the
+as-built contract.
+
+**Original branch**: `001-add-auth` | **Date**: 2026-05-27 | **Original spec**: [original-spec.md](original-spec.md)
+**Input**: Original feature specification
 
 ## Summary
 
@@ -39,13 +52,13 @@ _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 ### Documentation (this feature)
 
 ```text
-specs/001-add-auth/
-├── plan.md              # This file
-├── research.md          # Phase 0 output
+specs/001-secure-hosted-v2/
+├── original-plan.md     # This historical file
+├── original-research.md # Phase 0 historical output
 ├── data-model.md        # Phase 1 output
-├── quickstart.md        # Phase 1 output
+├── original-quickstart.md # Phase 1 historical output
 ├── contracts/           # Phase 1 output (API contracts)
-└── tasks.md             # Phase 2 output (/speckit.tasks command)
+└── original-tasks.md    # Phase 2 historical output
 ```
 
 ### Source Code (repository root)

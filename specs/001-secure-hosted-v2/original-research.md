@@ -1,4 +1,17 @@
-# Research: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Research
+description: Historical May 2026 option analysis retained for decision traceability
+ms.date: 2026-05-27
+ms.topic: reference
+---
+
+<!-- markdownlint-disable-file MD013 -->
+
+## Historical Status
+
+This research records the initial decisions and assumptions. Some configuration,
+caching, and mobile claims were refined during implementation. See
+[Secure Hosted Family Tree V2](spec.md) for current behavior.
 
 **Feature**: 001-add-auth
 **Date**: 2026-05-27

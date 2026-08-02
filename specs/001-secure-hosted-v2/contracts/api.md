@@ -1,9 +1,28 @@
-# API Contracts: Azure Functions API Routes
+---
+title: Secure Hosted V2 API Contracts
+description: As-built owner authorization and tree and photo endpoint contracts for managed Azure Functions
+ms.date: 2026-08-02
+ms.topic: reference
+---
 
-**Feature**: 001-add-auth
-**Base URL**: `/api` (relative to Azure SWA deployment)
-**Authentication**: All routes require Azure SWA authentication (enforced by `staticwebapp.config.json`)
-**Content-Type**: `application/json` for tree data; `application/octet-stream` for photos
+## Common Contract
+
+The base URL is `/api`. Tree requests and responses use `application/json`.
+Successful photo reads return `image/webp`.
+
+Every endpoint requires the custom `owner` role through
+`staticwebapp.config.json`. Every Function also validates the Static Web Apps
+principal before reading request data or accessing GitHub. The principal must
+match the configured provider and owner user ID and include both `authenticated`
+and `owner` roles.
+
+Authorization failures use the common error shape:
+
+| Status | Error | Condition |
+| ------ | ----- | --------- |
+| 401 | `unauthorized` | Client principal is missing or invalid |
+| 403 | `forbidden` | Principal is not the configured owner |
+| 503 | `authorization_not_configured` | `OWNER_USER_ID` is absent |
 
 ---
 
@@ -49,16 +68,17 @@ No request body. Authentication is handled by Azure SWA platform cookie.
 ```json
 {
   "error": "rate_limited",
-  "message": "GitHub API rate limit reached. Try again in {resetSeconds} seconds.",
+  "message": "GitHub API rate limit reached. Try again later.",
   "statusCode": 429
 }
 ```
 
 **Caching behavior**:
 
-- Function caches the response in memory with the `sha` as ETag
-- Subsequent requests use `If-None-Match` against GitHub; returns cached data on 304
-- Cache TTL: none (relies on sha comparison)
+- Function caches content, blob SHA, and GitHub's HTTP `ETag` header in memory
+- Subsequent requests send the ETag in `If-None-Match`
+- An HTTP 304 reuses cached content
+- Function instance recycling may discard the cache
 
 ---
 
@@ -114,7 +134,9 @@ Content-Type: application/json
 }
 ```
 
-**Conflict resolution**: Last-write-wins. The function fetches the current `sha`, then PUTs with that `sha`. If the file changed between fetch and PUT, GitHub rejects it; the function retries once with the new `sha`.
+**Conflict resolution**: Last-write-wins. The function fetches the current `sha`,
+then PUTs with that `sha`. If the file changed between fetch and PUT, GitHub
+rejects it; the function retries once with the new `sha`.
 
 **Commit message format**: `Update family-tree.json via Family Tree App`
 
@@ -151,9 +173,10 @@ Content-Length: 48230
 
 **Caching behavior**:
 
-- Function caches photo blobs in memory keyed by `{filename}:{sha}`
-- Returns cached version if sha unchanged
-- Response includes `Cache-Control: public, max-age=86400` for browser caching
+- Function caches photo content, blob SHA, and GitHub's HTTP ETag by path
+- The binary cache is bounded to 100 entries
+- An HTTP 304 from GitHub reuses the cached photo
+- The browser response uses `Cache-Control: private, no-cache`
 
 ---
 
@@ -232,15 +255,7 @@ DELETE /api/photos/person-abc.webp
 }
 ```
 
-**Response (404 Not Found)**:
-
-```json
-{
-  "error": "not_found",
-  "message": "Photo 'person-abc.webp' not found.",
-  "statusCode": 404
-}
-```
+Deleting an already absent photo is idempotent and returns HTTP 200.
 
 **Commit message format**: `Delete photo: {filename} via Family Tree App`
 
@@ -290,4 +305,5 @@ type ApiErrorResponse = {
 - GitHub API: 5000 requests/hour per PAT
 - Azure Functions free tier: 1M executions/month
 - No client-side rate limiting needed for single-user scenario
-- Server logs warnings at 80% of hourly GitHub limit (4000 requests)
+- Tree reads and writes translate detected GitHub rate-limit failures to HTTP 429
+- Other upstream GitHub failures return HTTP 502

@@ -13,6 +13,8 @@ description: Repository-specific guidance for local and hosted family tree devel
 
 ## Documentation
 
-The historical hosted-mode design is under `specs/001-add-auth/`. The current
+The authoritative hosted-mode specification is under
+`specs/001-secure-hosted-v2/`. Files prefixed with `original-` are historical and
+must not override the current spec, tests, or deployment guide. The current
 deployment procedure is `docs/FIRST_DEPLOYMENT.md`. Update public documentation
 when behavior, configuration, or security requirements change.

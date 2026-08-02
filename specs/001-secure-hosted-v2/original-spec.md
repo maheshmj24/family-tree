@@ -1,8 +1,21 @@
-# Feature Specification: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Feature Specification
+description: Historical May 2026 draft retained for traceability and superseded by the secure hosted V2 as-built specification
+ms.date: 2026-05-27
+ms.topic: reference
+---
+
+<!-- markdownlint-disable-file MD013 -->
+
+## Historical Status
+
+This original draft records the initial `001-add-auth` scope. It is not the
+current security contract. See [Secure Hosted Family Tree V2](spec.md) for the
+implemented owner-only design and verified behavior.
 
 **Feature Branch**: `001-add-auth`
 **Created**: 2026-05-27
-**Status**: Draft
+**Status**: Superseded historical draft
 **Input**: User description: "Feature flag driven approach to add authentication and authorisation so the app can be hosted and accessed from phone when away from laptop. Budget-conscious, considering GitHub-hosted storage approach."
 
 ## User Scenarios & Testing _(mandatory)_

@@ -1,7 +1,20 @@
-# Tasks: Feature-Flagged Authentication & Hosted Access
+---
+title: Original Hosted Access Task List
+description: Historical Spec Kit task snapshot retained without treating it as current completion status
+ms.date: 2026-05-27
+ms.topic: reference
+---
 
-**Input**: Design documents from `/specs/001-add-auth/`
-**Prerequisites**: plan.md (required), spec.md (required for user stories), research.md, data-model.md, contracts/
+<!-- markdownlint-disable-file MD013 -->
+
+## Historical Status
+
+This task list is a planning snapshot. Its paths, test expectations, and checked
+states do not define the current implementation. See [Secure Hosted Family Tree
+V2](spec.md) and the repository tests for current requirements and validation.
+
+**Input**: Original design documents now retained with `original-` prefixes
+**Prerequisites**: original-plan.md, original-spec.md, original-research.md, data-model.md, contracts/
 
 **Tests**: Integration tests included for auth flows and API endpoints per constitution requirement.
 
