@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 // import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   base: './', // Use relative paths for assets
   plugins: [
     react(),
@@ -20,5 +20,5 @@ export default defineConfig({
     // Copy launcher files to dist
     copyPublicDir: true,
   },
-  publicDir: 'public', // Ensure public directory is processed
-});
+  publicDir: mode === 'hosted' ? false : 'public',
+}));

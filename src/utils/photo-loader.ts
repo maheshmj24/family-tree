@@ -4,7 +4,7 @@
  * Handles loading and caching of photos from the photos directory
  */
 
-import { loadPhotoFile } from '../db/storage';
+import { getStorageProvider } from '../hooks/useStorage';
 
 // Cache for loaded photos to avoid repeated file system calls
 const photoCache = new Map<string, string>();
@@ -24,25 +24,20 @@ export async function loadPhoto(avatarPath: string): Promise<string> {
     return photoCache.get(avatarPath)!;
   }
 
-  try {
-    // Extract filename from path (e.g., "photos/abc123.webp" -> "abc123.webp")
-    const filename = avatarPath.split('/').pop();
-    if (!filename) {
-      throw new Error('Invalid avatar path');
-    }
-
-    // Load from file system
-    const blobUrl = await loadPhotoFile(filename);
-
-    // Cache the result
-    if (blobUrl) {
-      photoCache.set(avatarPath, blobUrl);
-    }
-
-    return blobUrl;
-  } catch (error) {
-    return ''; // Return empty string if loading fails
+  // Extract filename from path (e.g., "photos/abc123.webp" -> "abc123.webp")
+  const filename = avatarPath.split('/').pop();
+  if (!filename) {
+    throw new Error('Invalid avatar path');
   }
+
+  const blobUrl = await getStorageProvider().loadPhoto(filename);
+
+  // Cache the result
+  if (blobUrl) {
+    photoCache.set(avatarPath, blobUrl);
+  }
+
+  return blobUrl || '';
 }
 
 /**
@@ -88,7 +83,7 @@ export function forceReloadPhoto(avatarPath: string): void {
  * Call this after loading family tree data to ensure all photos are cached
  */
 export async function preloadAllPhotos(
-  people: Array<{ avatar?: string }>
+  people: Array<{ avatar?: string }>,
 ): Promise<void> {
   const avatarPaths = people
     .map((person) => person.avatar)
@@ -103,7 +98,7 @@ export async function preloadAllPhotos(
     try {
       await loadPhoto(avatarPath);
     } catch (error) {
-      // Silently handle preload errors
+      console.warn(`Failed to preload photo '${avatarPath}':`, error);
     }
   });
 
@@ -114,29 +109,21 @@ export async function preloadAllPhotos(
  * Delete a photo file and remove it from cache
  */
 export async function deletePhoto(avatarPath: string): Promise<void> {
-  try {
-    // Extract filename from path (e.g., "photos/abc123.webp" -> "abc123.webp")
-    const filename = avatarPath.split('/').pop();
-    if (!filename) {
-      throw new Error('Invalid avatar path');
+  // Extract filename from path (e.g., "photos/abc123.webp" -> "abc123.webp")
+  const filename = avatarPath.split('/').pop();
+  if (!filename) {
+    throw new Error('Invalid avatar path');
+  }
+
+  await getStorageProvider().deletePhoto(filename);
+
+  // Remove from cache and revoke blob URL
+  if (photoCache.has(avatarPath)) {
+    const blobUrl = photoCache.get(avatarPath)!;
+    if (blobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(blobUrl);
     }
-
-    // Import deletePhotoFile function dynamically to avoid circular dependencies
-    const { deletePhotoFile } = await import('../db/storage');
-
-    // Delete from file system
-    await deletePhotoFile(filename);
-
-    // Remove from cache and revoke blob URL
-    if (photoCache.has(avatarPath)) {
-      const blobUrl = photoCache.get(avatarPath)!;
-      if (blobUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(blobUrl);
-      }
-      photoCache.delete(avatarPath);
-    }
-  } catch (error) {
-    throw error;
+    photoCache.delete(avatarPath);
   }
 }
 

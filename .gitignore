@@ -1,11 +1,38 @@
 node_modules/
 .env
+.env.*
+!.env.hosted
+!.env.example
 .vscode/
 *.log
 *.local
 *.zip
+*.key
+*.pem
+*.p12
+*.pfx
 .DS_Store
+
+# Generated application output
+dist/
+
+# API build output
+api/node_modules/
+api/dist/
+api/test-dist/
+
+# Azure Functions local settings (contains secrets)
+api/local.settings*.json
+!api/local.settings.json.example
 
 # Family tree data folder - contains user's personal family data
 family-data/
 ROADMAP.md
+
+# Local planning and agent session state
+.copilot-azure/
+.copilot-tracking/
+.specify/
+.swa/
+.github/agents/
+.github/prompts/

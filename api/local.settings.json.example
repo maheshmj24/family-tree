@@ -1,0 +1,16 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "",
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "GITHUB_PAT": "ghp_your_fine_grained_pat_here",
+    "GITHUB_REPO_OWNER": "your-github-username",
+    "GITHUB_REPO_NAME": "family-tree-data",
+    "GITHUB_REPO_BRANCH": "main",
+    "OWNER_USER_ID": "your-static-web-apps-user-id",
+    "OWNER_IDENTITY_PROVIDER": "github"
+  },
+  "Host": {
+    "CORS": "*"
+  }
+}

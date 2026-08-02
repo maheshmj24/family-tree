@@ -150,7 +150,7 @@ export default function NetworkCanvas({
         d3
           .forceLink(links)
           .id((d: any) => d.id)
-          .distance(100)
+          .distance(100),
       )
       .force('charge', d3.forceManyBody().strength(-300))
       .force('center', d3.forceCenter(width / 2, height / 2))
@@ -381,7 +381,7 @@ export default function NetworkCanvas({
             .scale(scale)
             .translate(
               width / 2 / scale - selectedNode.x,
-              height / 2 / scale - selectedNode.y
+              height / 2 / scale - selectedNode.y,
             );
 
           svg
@@ -485,6 +485,7 @@ export default function NetworkCanvas({
       <Group
         justify='space-between'
         mb='xs'
+        className={styles.networkToolbar}
         style={{ padding: '8px 16px 0 16px', flexShrink: 0 }}
       >
         <div>
@@ -497,7 +498,7 @@ export default function NetworkCanvas({
           </Text>
         </div>
 
-        <Group gap='xs'>
+        <Group gap='xs' className={styles.networkActions}>
           <Tooltip label='Reset Layout'>
             <ActionIcon variant='light' onClick={handleResetLayout}>
               <IconRefresh size={16} />
@@ -555,15 +556,16 @@ export default function NetworkCanvas({
       <Group
         justify='space-between'
         align='flex-start'
+        className={styles.networkFooter}
         style={{ padding: '4px 16px 8px 16px', flexShrink: 0 }}
       >
-        <Text size='xs' c='dimmed'>
+        <Text size='xs' c='dimmed' className={styles.networkInstructions}>
           • Drag nodes to reposition • Scroll to zoom • Drag background to pan •
           Click nodes to select
         </Text>
 
         {/* Compact Legend */}
-        <Group gap='lg'>
+        <Group gap='lg' className={styles.networkLegend}>
           <Group gap='xs'>
             <Text size='xs' fw={500} c='dimmed'>
               Lines:

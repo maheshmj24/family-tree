@@ -1,3 +1,101 @@
 .clickableSwitch * {
     cursor: pointer !important;
 }
+
+.peopleSearch {
+    width: 280px;
+}
+
+.peopleLayout {
+    flex: 1;
+    min-height: 0;
+}
+
+.peopleList {
+    flex: 0 0 calc(65% - 8px);
+}
+
+.relationshipsPanel {
+    flex: 1 1 35%;
+}
+
+@media (max-width: 47.99em) {
+    .peopleCard {
+        padding: 8px;
+        border-radius: 4px;
+    }
+
+    .peopleToolbar {
+        align-items: stretch;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .peopleFilters,
+    .peopleActions {
+        width: 100%;
+        gap: 8px;
+    }
+
+    .peopleFilters {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .peopleSearch {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .peopleActions {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .peopleActions button {
+        min-width: 0;
+        padding-inline: 8px;
+        font-size: 0.75rem;
+    }
+
+    .peopleActions> :only-child {
+        grid-column: 1 / -1;
+    }
+
+    .peopleLayout {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .peopleList {
+        flex: 1 1 56%;
+        min-height: 180px;
+    }
+
+    .relationshipsPanel {
+        flex: 1 1 44%;
+        min-height: 160px;
+    }
+
+    .relationshipsPanel>div {
+        padding: 10px !important;
+    }
+
+    .peopleTableContainer {
+        border-radius: 4px !important;
+    }
+
+    .peopleTable th,
+    .peopleTable td {
+        padding: 6px !important;
+    }
+
+    .peopleTable th:nth-child(3),
+    .peopleTable td:nth-child(3),
+    .peopleTable th:nth-child(4),
+    .peopleTable td:nth-child(4),
+    .peopleTable th:nth-child(5),
+    .peopleTable td:nth-child(5) {
+        display: none;
+    }
+}

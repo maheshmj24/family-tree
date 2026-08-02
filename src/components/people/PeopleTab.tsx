@@ -3,14 +3,16 @@ import PeopleManager from './PeopleManager';
 
 type Props = {
   readonly project: ProjectData;
-  readonly onUpdatePerson: (person: Person) => void;
-  readonly onDeletePerson: (personId: string) => void;
+  readonly onUpdatePerson: (person: Person) => Promise<void>;
+  readonly onDeletePerson: (personId: string) => Promise<void>;
   readonly onAddPerson: (person: Person) => Promise<void>;
-  readonly onAddRelationship: (relationship: Omit<Relationship, 'id'>) => void;
-  readonly onAddRelationships: (
-    relationships: Omit<Relationship, 'id'>[]
+  readonly onAddRelationship: (
+    relationship: Omit<Relationship, 'id'>,
   ) => Promise<void>;
-  readonly onDeleteRelationship: (relationshipId: string) => void;
+  readonly onAddRelationships: (
+    relationships: Omit<Relationship, 'id'>[],
+  ) => Promise<void>;
+  readonly onDeleteRelationship: (relationshipId: string) => Promise<void>;
   readonly onSelectPerson: (personId: string) => void;
   readonly onFocusPerson?: (personId: string) => void;
   readonly selectedIds: string[];

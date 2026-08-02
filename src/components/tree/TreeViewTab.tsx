@@ -27,10 +27,10 @@ export default function FocusViewTab({
         }}
       >
         <Stack gap='xl' align='center' maw={500}>
-          <Text size='xl' fw={600} c='gray.7' ta='center'>
+          <Text fw={600} c='gray.7' ta='center' className='tree-empty-title'>
             🌳 Tree View
           </Text>
-          <Text size='lg' c='gray.6' ta='center' lh={1.6}>
+          <Text c='gray.6' ta='center' lh={1.6} className='tree-empty-copy'>
             Select a person from the People tab or Network view to explore their
             family tree in detail
           </Text>

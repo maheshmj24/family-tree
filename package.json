@@ -16,7 +16,9 @@
   "private": true,
   "scripts": {
     "dev": "vite",
+    "dev:hosted": "vite --mode hosted",
     "build": "vite build",
+    "build:hosted": "vite build --mode hosted",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -152,14 +152,16 @@ function PersonDetailsView({
 
 type Props = {
   readonly project: ProjectData;
-  readonly onUpdatePerson: (person: Person) => void;
-  readonly onDeletePerson: (personId: string) => void;
+  readonly onUpdatePerson: (person: Person) => Promise<void>;
+  readonly onDeletePerson: (personId: string) => Promise<void>;
   readonly onAddPerson: (person: Person) => Promise<void>;
-  readonly onAddRelationship: (relationship: Omit<Relationship, 'id'>) => void;
-  readonly onAddRelationships: (
-    relationships: Omit<Relationship, 'id'>[]
+  readonly onAddRelationship: (
+    relationship: Omit<Relationship, 'id'>,
   ) => Promise<void>;
-  readonly onDeleteRelationship: (relationshipId: string) => void;
+  readonly onAddRelationships: (
+    relationships: Omit<Relationship, 'id'>[],
+  ) => Promise<void>;
+  readonly onDeleteRelationship: (relationshipId: string) => Promise<void>;
   readonly onSelectPerson?: (personId: string) => void;
   readonly onFocusPerson?: (personId: string) => void;
   readonly selectedIds?: string[];
@@ -168,6 +170,54 @@ type Props = {
   readonly onSelectAll?: () => void;
   readonly selectedPersonId?: string | null;
 };
+
+type SortField = 'name' | 'age' | 'gender';
+type SortDirection = 'asc' | 'desc';
+
+function matchesSearch(person: Person, query: string): boolean {
+  return Boolean(
+    person.displayName.toLowerCase().includes(query) ||
+    person.fullName?.toLowerCase().includes(query) ||
+    person.nickname?.toLowerCase().includes(query),
+  );
+}
+
+function getPersonAge(person: Person): number {
+  const isDeceased = !person.alive || Boolean(person.deathDate);
+  if (isDeceased && person.deathDate) {
+    return calculateAgeAtDeath(person.birthDate, person.deathDate) ?? 0;
+  }
+
+  return calculateAge(person.birthDate) ?? 0;
+}
+
+function getSortValue(person: Person, field: SortField): string | number {
+  if (field === 'name') {
+    return person.displayName.toLowerCase();
+  }
+
+  if (field === 'gender') {
+    const genderOrder = { female: 1, male: 2, other: 3 };
+    return person.gender ? genderOrder[person.gender] : 4;
+  }
+
+  return getPersonAge(person);
+}
+
+function comparePeople(
+  first: Person,
+  second: Person,
+  field: SortField,
+  direction: SortDirection,
+): number {
+  const firstValue = getSortValue(first, field);
+  const secondValue = getSortValue(second, field);
+  const directionMultiplier = direction === 'asc' ? 1 : -1;
+
+  if (firstValue < secondValue) return -1 * directionMultiplier;
+  if (firstValue > secondValue) return directionMultiplier;
+  return 0;
+}
 
 export default function PeopleManager({
   project,
@@ -195,10 +245,8 @@ export default function PeopleManager({
   const [showOnlyUnrelated, setShowOnlyUnrelated] = useState(false);
 
   // Sorting state
-  const [sortField, setSortField] = useState<'name' | 'age' | 'gender' | null>(
-    null
-  );
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortField, setSortField] = useState<SortField | null>(null);
+  const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
   // Ref for scrolling to selected person
   const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -216,7 +264,7 @@ export default function PeopleManager({
       // Small delay to ensure the table has rendered
       setTimeout(() => {
         const selectedRow = tableContainerRef.current?.querySelector(
-          `[data-person-id="${selectedPersonId}"]`
+          `[data-person-id="${selectedPersonId}"]`,
         );
         if (selectedRow) {
           selectedRow.scrollIntoView({
@@ -230,18 +278,18 @@ export default function PeopleManager({
 
   const resolver = new RelationshipResolver(
     project.people,
-    project.relationships
+    project.relationships,
   );
 
   // Handle multiple relationship submissions (e.g., both parents)
   const handleSubmitMultiple = async (
-    relationships: Omit<Relationship, 'id'>[]
+    relationships: Omit<Relationship, 'id'>[],
   ) => {
     await onAddRelationships(relationships);
   };
 
   // Handle sorting
-  const handleSort = (field: 'name' | 'age' | 'gender') => {
+  const handleSort = (field: SortField) => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -269,12 +317,7 @@ export default function PeopleManager({
     // Apply search filter
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (person) =>
-          person.displayName.toLowerCase().includes(query) ||
-          person.fullName?.toLowerCase().includes(query) ||
-          person.nickname?.toLowerCase().includes(query)
-      );
+      filtered = filtered.filter((person) => matchesSearch(person, query));
     }
 
     // Apply unrelated people filter
@@ -287,46 +330,9 @@ export default function PeopleManager({
 
     // Apply sorting
     if (sortField) {
-      filtered = [...filtered].sort((a, b) => {
-        let aValue: string | number;
-        let bValue: string | number;
-
-        if (sortField === 'name') {
-          aValue = a.displayName.toLowerCase();
-          bValue = b.displayName.toLowerCase();
-        } else if (sortField === 'gender') {
-          // Sort by gender: female, male, other, then no gender
-          const genderOrder = { female: 1, male: 2, other: 3 };
-          aValue = a.gender ? genderOrder[a.gender] || 4 : 4;
-          bValue = b.gender ? genderOrder[b.gender] || 4 : 4;
-        } else {
-          // age
-          const aIsDeceased = !a.alive || !!a.deathDate;
-          const aAge =
-            aIsDeceased && a.deathDate
-              ? calculateAgeAtDeath(a.birthDate, a.deathDate)
-              : calculateAge(a.birthDate);
-
-          const bIsDeceased = !b.alive || !!b.deathDate;
-          const bAge =
-            bIsDeceased && b.deathDate
-              ? calculateAgeAtDeath(b.birthDate, b.deathDate)
-              : calculateAge(b.birthDate);
-
-          aValue = aAge || 0;
-          bValue = bAge || 0;
-        }
-
-        if (sortDirection === 'asc') {
-          if (aValue < bValue) return -1;
-          if (aValue > bValue) return 1;
-          return 0;
-        } else {
-          if (aValue > bValue) return -1;
-          if (aValue < bValue) return 1;
-          return 0;
-        }
-      });
+      filtered = [...filtered].sort((first, second) =>
+        comparePeople(first, second, sortField, sortDirection),
+      );
     }
 
     return filtered;
@@ -339,13 +345,13 @@ export default function PeopleManager({
     project.relationships,
   ]);
 
-  const handleDeletePerson = (personId: string) => {
+  const handleDeletePerson = async (personId: string) => {
     if (
       confirm(
-        'Are you sure you want to delete this person? This will also remove all their relationships.'
+        'Are you sure you want to delete this person? This will also remove all their relationships.',
       )
     ) {
-      onDeletePerson(personId);
+      await onDeletePerson(personId);
 
       // Clear selection if deleted person was selected
       if (selectedPersonId === personId) {
@@ -377,18 +383,24 @@ export default function PeopleManager({
         shadow='sm'
         padding='lg'
         radius='md'
+        className={styles.peopleCard}
         style={{ flex: 1, display: 'flex', flexDirection: 'column' }}
       >
         {/* Header with Search and Action Buttons */}
-        <Group justify='space-between' align='center' mb='md'>
-          <Group align='center' gap='md'>
+        <Group
+          justify='space-between'
+          align='center'
+          mb='md'
+          className={styles.peopleToolbar}
+        >
+          <Group align='center' gap='md' className={styles.peopleFilters}>
             <TextInput
               placeholder='Search people by name...'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.currentTarget.value)}
               leftSection={<IconSearch size={16} />}
               size='md'
-              style={{ width: 280 }}
+              className={styles.peopleSearch}
             />
             <Badge variant='light' color='blue'>
               {filteredAndSortedPeople.length} of {project.people.length}
@@ -403,7 +415,7 @@ export default function PeopleManager({
               className={styles.clickableSwitch}
             />
           </Group>
-          <Group gap='md' align='center'>
+          <Group gap='md' align='center' className={styles.peopleActions}>
             {selectedIds.length > 0 && (
               <>
                 <Badge variant='outline' color='blue'>
@@ -444,11 +456,11 @@ export default function PeopleManager({
         </Group>
 
         {/* Master/Detail Layout */}
-        <Flex gap='md' style={{ flex: 1, minHeight: 0 }}>
+        <Flex gap='md' className={styles.peopleLayout}>
           {/* People List */}
           <Box
+            className={styles.peopleList}
             style={{
-              flex: '0 0 65%', // Fixed 65% width
               display: 'flex',
               flexDirection: 'column',
               minHeight: 0,
@@ -463,6 +475,7 @@ export default function PeopleManager({
             ) : (
               <Box
                 ref={tableContainerRef}
+                className={styles.peopleTableContainer}
                 style={{
                   flex: 1,
                   overflow: 'auto',
@@ -470,7 +483,7 @@ export default function PeopleManager({
                   borderRadius: '8px',
                 }}
               >
-                <Table striped highlightOnHover>
+                <Table striped highlightOnHover className={styles.peopleTable}>
                   <Table.Thead
                     style={{
                       position: 'sticky',
@@ -493,7 +506,7 @@ export default function PeopleManager({
                             selectedIds.length < filteredAndSortedPeople.length
                           }
                           onChange={(
-                            e: React.ChangeEvent<HTMLInputElement>
+                            e: React.ChangeEvent<HTMLInputElement>,
                           ) => {
                             if (e.currentTarget.checked) {
                               onSelectAll?.();
@@ -579,14 +592,14 @@ export default function PeopleManager({
                   <Table.Tbody>
                     {filteredAndSortedPeople.map((person) => {
                       const relationshipStatus = getPersonRelationshipStatus(
-                        person.id
+                        person.id,
                       );
                       const isDeceased = !person.alive || !!person.deathDate;
                       const age =
                         isDeceased && person.deathDate
                           ? calculateAgeAtDeath(
                               person.birthDate,
-                              person.deathDate
+                              person.deathDate,
                             )
                           : calculateAge(person.birthDate);
 
@@ -618,8 +631,8 @@ export default function PeopleManager({
 
           {/* Relationships Panel - Always Visible */}
           <Box
+            className={styles.relationshipsPanel}
             style={{
-              flex: '0 0 35%', // Fixed 35% width
               display: 'flex',
               flexDirection: 'column',
               minHeight: 0,
@@ -677,12 +690,12 @@ export default function PeopleManager({
                       {(() => {
                         const resolver = new RelationshipResolver(
                           project.people,
-                          project.relationships
+                          project.relationships,
                         );
                         const allRelationships =
                           resolver.getRelationshipsForPerson(selectedPerson.id);
                         const explicitRelationships = allRelationships.filter(
-                          (r) => !r.isDerived
+                          (r) => !r.isDerived,
                         );
 
                         return explicitRelationships.map((rel) => {
@@ -722,14 +735,14 @@ export default function PeopleManager({
                                   variant='subtle'
                                   color='red'
                                   size='sm'
-                                  onClick={() => {
+                                  onClick={async () => {
                                     if (
                                       confirm(
-                                        'Are you sure you want to delete this relationship?'
+                                        'Are you sure you want to delete this relationship?',
                                       )
                                     ) {
-                                      onDeleteRelationship(
-                                        originalRelationship.id
+                                      await onDeleteRelationship(
+                                        originalRelationship.id,
                                       );
                                     }
                                   }}
@@ -775,7 +788,7 @@ export default function PeopleManager({
           open={!!editingPerson}
           onCancel={() => setEditingPersonId(null)}
           onSubmit={async (updatedPerson) => {
-            onUpdatePerson(updatedPerson);
+            await onUpdatePerson(updatedPerson);
             setEditingPersonId(null);
           }}
         />
@@ -802,8 +815,8 @@ export default function PeopleManager({
           people={project.people}
           relationships={project.relationships}
           fromPerson={selectedPerson}
-          onSubmit={(relationshipData) => {
-            onAddRelationship(relationshipData);
+          onSubmit={async (relationshipData) => {
+            await onAddRelationship(relationshipData);
             setShowRelationshipForm(false);
           }}
           onSubmitMultiple={async (relationships) => {
@@ -832,8 +845,8 @@ export default function PeopleManager({
         selectedPeople={selectedIds
           .map((id) => project.people.find((p) => p.id === id)!)
           .filter(Boolean)}
-        onSubmit={(relationshipData: Omit<Relationship, 'id'>) => {
-          onAddRelationship(relationshipData);
+        onSubmit={async (relationshipData: Omit<Relationship, 'id'>) => {
+          await onAddRelationship(relationshipData);
           setAddRelationshipOpen(false);
         }}
         onSubmitMultiple={async (relationships: Omit<Relationship, 'id'>[]) => {
